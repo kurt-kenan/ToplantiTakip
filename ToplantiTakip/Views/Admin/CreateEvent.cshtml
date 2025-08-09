@@ -1,0 +1,51 @@
+﻿@model ToplantiTakip.Models.Event
+
+@{
+    ViewData["Title"] = "Etkinlik Oluştur";
+}
+
+<h2 class="mb-4">@ViewData["Title"]</h2>
+
+<form asp-action="CreateEvent" method="post" enctype="multipart/form-data" class="bg-dark p-4 rounded shadow">
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">Etkinlik Başlığı</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Date" class="form-label">Tarih</label>
+        <input asp-for="Date" type="date" class="form-control" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Location" class="form-label">Konum</label>
+        <input asp-for="Location" class="form-control" />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Açıklama</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Etkinlik Görseli (isteğe bağlı)</label>
+        <input type="file" name="imageFile" class="form-control" />
+    </div>
+
+    <div class="d-flex justify-content-between">
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Oluştur
+        </button>
+        <a asp-action="EventList" class="btn btn-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Geri Dön
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

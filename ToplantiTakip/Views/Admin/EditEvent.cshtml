@@ -1,0 +1,50 @@
+﻿@model ToplantiTakip.Models.Event
+
+@{
+    ViewData["Title"] = "Etkinliği Düzenle";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="EditEvent" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" class="form-control" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control" />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <div class="mb-3">
+            <label>Yüklü Resim:</label><br />
+            <img src="@Model.ImageUrl" style="max-height: 150px;" />
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="EventList" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

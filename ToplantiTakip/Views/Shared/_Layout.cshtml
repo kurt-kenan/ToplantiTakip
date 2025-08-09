@@ -1,0 +1,365 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+    var username = Context.Session.GetString("Username");
+    var adminUsername = Context.Session.GetString("AdminUsername");
+}
+
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ToplantiTakip</title>
+
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 with Dark Mode -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Animate.css for smooth animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --accent-color: #fd79a8;
+            --dark-bg: #1a1a2e;
+            --darker-bg: #16213e;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            color: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #0f3460 100%) !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            padding: 0.8rem 1rem;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .navbar-brand i {
+                color: var(--accent-color);
+                font-size: 1.8rem;
+            }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .nav-link:hover, .nav-link:focus {
+                background-color: rgba(255, 255, 255, 0.1);
+                transform: translateY(-2px);
+            }
+
+            .nav-link i {
+                font-size: 1.1rem;
+            }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+            .btn-primary:hover {
+                background-color: #5649d1;
+                border-color: #5649d1;
+            }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+            .btn-outline-primary:hover {
+                background-color: var(--primary-color);
+                border-color: var(--primary-color);
+            }
+
+        .card {
+            background-color: var(--darker-bg);
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+            }
+
+        footer {
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #0f3460 100%) !important;
+            margin-top: auto;
+            padding: 1.5rem 0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-badge {
+            background: rgba(108, 92, 231, 0.2);
+            border-radius: 1rem;
+            padding: 0.3rem 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-badge {
+            background: rgba(253, 121, 168, 0.2);
+            border-radius: 1rem;
+            padding: 0.3rem 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-switcher {
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+            .theme-switcher:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+
+        /* Dark/Light mode toggle */
+        [data-bs-theme="light"] {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --accent-color: #fd79a8;
+            --dark-bg: #f8f9fa;
+            --darker-bg: #e9ecef;
+        }
+
+            [data-bs-theme="light"] body {
+                color: #212529;
+            }
+
+            [data-bs-theme="light"] .navbar,
+            [data-bs-theme="light"] footer {
+                background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%) !important;
+                color: #212529;
+            }
+
+            [data-bs-theme="light"] .card {
+                background-color: white;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="navbar-brand animate__animated animate__fadeIn" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-calendar2-week-fill"></i> ToplantiTakip
+                </a>
+
+                <div class="d-flex align-items-center order-lg-3 ms-auto">
+                    <!-- Theme switcher -->
+                    <div class="theme-switcher me-2" onclick="toggleTheme()">
+                        <i class="bi bi-moon-stars-fill d-none" id="dark-icon"></i>
+                        <i class="bi bi-sun-fill d-none" id="light-icon"></i>
+                    </div>
+
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-expanded="false">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse order-lg-2" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                        <!-- Anasayfa ve Gizlilik linkleri her zaman görünür -->
+                        <li class="nav-item">
+                            <a class="nav-link animate__animated animate__fadeIn" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door"></i> Anasayfa
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link animate__animated animate__fadeIn" asp-controller="Home" asp-action="Privacy">
+                                <i class="bi bi-shield-lock"></i> Gizlilik
+                            </a>
+                        </li>
+
+                        @if (!string.IsNullOrEmpty(adminUsername))
+                        {
+                            <!-- Admin için etkinlikler ve düzenle linkleri -->
+                            <li class="nav-item">
+                                <a class="nav-link animate__animated animate__fadeIn" asp-controller="Admin" asp-action="CreateEvent">
+                                    <i class="bi bi-plus-circle"></i> Etkinlik Oluştur
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link animate__animated animate__fadeIn" asp-controller="Admin" asp-action="EventList">
+                                    <i class="bi bi-list-ul"></i> Tüm Etkinlikler
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Admin" asp-action="UserList">
+                                    <i class="bi bi-people-fill"></i> Kullanıcılar
+                                </a>
+                            </li>
+                        }
+                        else if (!string.IsNullOrEmpty(username))
+                        {
+                            <!-- Normal kullanıcı için etkinlikler linkleri -->
+                            <li class="nav-item">
+                                <a class="nav-link animate__animated animate__fadeIn" asp-controller="Event" asp-action="UserEventList">
+                                    <i class="bi bi-calendar-check"></i> Etkinlikler
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        @if (!string.IsNullOrEmpty(adminUsername))
+                        {
+                            <li class="nav-item animate__animated animate__fadeIn">
+                                <div class="admin-badge">
+                                    <i class="bi bi-shield-lock-fill"></i>
+                                    <span>@adminUsername</span>
+                                </div>
+                            </li>
+                            <li class="nav-item animate__animated animate__fadeIn">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-right"></i> Çıkış Yap
+                                </a>
+                            </li>
+                        }
+                        else if (!string.IsNullOrEmpty(username))
+                        {
+                            <li class="nav-item animate__animated animate__fadeIn">
+                                <div class="user-badge">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span>@username</span>
+                                </div>
+                            </li>
+                            <li class="nav-item animate__animated animate__fadeIn">
+                                <a class="nav-link" asp-controller="Account" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-right"></i> Çıkış Yap
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item animate__animated animate__fadeIn">
+                                <a class="btn btn-outline-primary me-2" asp-controller="Account" asp-action="Login">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Giriş
+                                </a>
+                            </li>
+                            <li class="nav-item animate__animated animate__fadeIn">
+                                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">
+                                    <i class="bi bi-person-plus me-1"></i> Kayıt Ol
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+    </header>
+
+    <main class="flex-shrink-0">
+        <div class="container py-4">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="text-white">
+        <div class="container py-3">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    &copy; 2025 ToplantiTakip - Tüm hakları saklıdır
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a asp-controller="Home" asp-action="Privacy" class="text-white text-decoration-none me-3">Gizlilik Politikası</a>
+                    <a href="#" class="text-white text-decoration-none me-3">Kullanım Şartları</a>
+                    <a href="#" class="text-white text-decoration-none">İletişim</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script>
+        // Theme switcher functionality
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const currentTheme = htmlEl.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            htmlEl.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const darkIcon = document.getElementById('dark-icon');
+            const lightIcon = document.getElementById('light-icon');
+
+            if (theme === 'dark') {
+                darkIcon.classList.add('d-none');
+                lightIcon.classList.remove('d-none');
+            } else {
+                darkIcon.classList.remove('d-none');
+                lightIcon.classList.add('d-none');
+            }
+        }
+
+        // Initialize theme
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+
+            // Show correct icon
+            updateThemeIcon(savedTheme);
+
+            // Add animation class to elements after page load
+            document.querySelectorAll('.animate__animated').forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

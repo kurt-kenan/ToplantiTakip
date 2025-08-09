@@ -1,0 +1,65 @@
+﻿@model IEnumerable<ToplantiTakip.Models.Event>
+
+@{
+    ViewData["Title"] = "Etkinlikler";
+    var currentUserId = (int)(ViewBag.CurrentUserId ?? 0);
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    @foreach (var ev in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                @if (!string.IsNullOrEmpty(ev.ImageUrl))
+                {
+                    <img src="@ev.ImageUrl" class="card-img-top" alt="@ev.Title" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@ev.Title</h5>
+                    <p class="card-text">@ev.Description</p>
+                    <p><small class="text-muted">@ev.Date.ToShortDateString()</small> - <small>@ev.Location</small></p>
+
+                    <h6>Katılımcılar:</h6>
+                    @if (ev.EventRegistrations != null && ev.EventRegistrations.Any())
+                    {
+                        <ul class="list-group list-group-flush mb-2">
+                            @foreach (var reg in ev.EventRegistrations)
+                            {
+                                <li class="list-group-item">@reg.User.Username</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p><em>Henüz katılımcı yok.</em></p>
+                    }
+
+                    @if (currentUserId != 0)
+                    {
+                        var isRegistered = ev.EventRegistrations.Any(er => er.UserId == currentUserId);
+                        if (isRegistered)
+                        {
+                            <form method="post" asp-action="Unregister" asp-controller="Event">
+                                <input type="hidden" name="eventId" value="@ev.Id" />
+                                <button type="submit" class="btn btn-warning btn-sm">Katılımdan Vazgeç</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="Register" asp-controller="Event">
+                                <input type="hidden" name="eventId" value="@ev.Id" />
+                                <button type="submit" class="btn btn-primary btn-sm">Katıl</button>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <p><a href="@Url.Action("Login", "Account")">Giriş yap</a> katılmak için.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

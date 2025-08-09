@@ -1,0 +1,66 @@
+﻿@model IEnumerable<ToplantiTakip.Models.Event>
+
+@{
+    ViewData["Title"] = "Etkinlikler";
+}
+
+<h2 class="mb-4">@ViewData["Title"]</h2>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    @foreach (var ev in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                @if (!string.IsNullOrEmpty(ev.ImageUrl))
+                {
+                    <img src="@ev.ImageUrl" class="card-img-top" style="height: 160px; object-fit: cover;" alt="@ev.Title" />
+                }
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-truncate">@ev.Title</h5>
+                    <p class="card-text small">@ev.Description</p>
+                    <p class="card-text"><i class="bi bi-calendar-event"></i> @ev.Date.ToShortDateString()</p>
+                    <p class="card-text"><i class="bi bi-geo-alt"></i> @ev.Location</p>
+
+                    <div class="d-flex justify-content-between mt-auto">
+                        <a asp-action="EditEvent" asp-route-id="@ev.Id" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil-square"></i> Düzenle
+                        </a>
+                        <form method="post" asp-action="DeleteEvent" asp-route-id="@ev.Id" onsubmit="return confirm('Bu etkinlik silinsin mi?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Sil
+                            </button>
+                        </form>
+                    </div>
+
+                    <hr />
+                    <h6>Katılımcılar:</h6>
+                    <div style="max-height: 100px; overflow-y: auto;">
+                        @if (ev.EventRegistrations != null && ev.EventRegistrations.Any())
+                        {
+                            <ul class="list-group list-group-sm">
+                                @foreach (var reg in ev.EventRegistrations)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center py-1 px-2">
+                                        @reg.User.Username
+                                        <form method="post" asp-action="RemoveParticipant" asp-controller="Admin" class="mb-0 ms-2">
+                                            <input type="hidden" name="eventId" value="@ev.Id" />
+                                            <input type="hidden" name="userId" value="@reg.UserId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger btn-circle" title="Katılımcıyı çıkar">
+                                                <i class="bi bi-x-circle-fill"></i>
+                                            </button>
+                                        </form>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="small"><em>Katılımcı yok</em></p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,52 @@
+﻿@model IEnumerable<ToplantiTakip.Models.Event>
+
+@{
+    ViewData["Title"] = "Etkinlikler";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row">
+    @foreach (var ev in Model)
+    {
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                @if (!string.IsNullOrEmpty(ev.ImageUrl))
+                {
+                    <img src="@ev.ImageUrl" class="card-img-top" alt="@ev.Title" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@ev.Title</h5>
+                    <p class="card-text">@ev.Description</p>
+                    <p class="card-text"><small class="text-muted">@ev.Date.ToShortDateString()</small></p>
+                    <p class="card-text"><small>@ev.Location</small></p>
+
+                    <h6>Katılımcılar (@ev.EventRegistrations?.Count() ?? 0):</h6>
+                    <ul>
+                        @if (ev.EventRegistrations != null && ev.EventRegistrations.Any())
+                        {
+                            foreach (var reg in ev.EventRegistrations)
+                            {
+                                <li>
+                                    @reg.User.Username
+                                    <form method="post" asp-action="RemoveParticipant" asp-route_eventId="@ev.Id" asp-route_userId="@reg.UserId" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger">Çıkar</button>
+                                    </form>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li>Henüz katılımcı yok.</li>
+                        }
+                    </ul>
+
+                    <a asp-action="EditEvent" asp-route-id="@ev.Id" class="btn btn-primary btn-sm me-2">Düzenle</a>
+                    <form method="post" asp-action="DeleteEvent" asp-route-id="@ev.Id" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Etkinlik silinsin mi?');">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
